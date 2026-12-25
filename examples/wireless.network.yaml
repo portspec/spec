@@ -1,0 +1,23 @@
+network: 1
+types:
+  radio: { family: wireless }
+models:
+  access:
+    role: ap
+    size: { width: 90, height: 40 }
+    ports: { wifi: { type: radio }, backhaul: { type: radio } }
+  printer:
+    role: host
+    size: { width: 90, height: 40 }
+    ports: { wifi: { type: radio } }
+devices:
+  desk: { model: access, ports: { wifi: { serves: [staff] } }, label: { text: Front desk, size: 5, width: 46, height: 12 } }
+  printer: { model: printer, wlan: staff, label: { text: Printer, size: 5, width: 46, height: 12 } }
+  workshop: { model: access, label: { text: Workshop, size: 5, width: 46, height: 12 } }
+wlans:
+  staff: { ssid: Staff }
+wireless-links:
+  shop: { kind: bridge, ends: [desk/backhaul, workshop/backhaul] }
+scenes:
+  client: { layout: [desk, printer] }
+  bridge: { layout: [desk, workshop] }

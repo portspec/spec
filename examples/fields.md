@@ -70,7 +70,7 @@ Each row lists alternative values for one field. Dots indicate nesting. The surr
 | `purchases` | `{ order: { date: 2026-09-10 } }` |
 | `cable-assets` | `{ spare: { cable: patch } }` |
 | `journals` | `{ service: { entries: { visit: { kind: note, date: 2026-09-10, author: Sam, text: Inspected } } } }` |
-| `wlans` | `{ staff: { ssid: Office, radios: [ap/wifi] } }` |
+| `wlans` | `{ staff: { ssid: Office } }` |
 | `wireless-links` | `{ print: { kind: association, wlan: staff, ends: [ap/wifi, printer/wifi] } }` |
 | `links` | `{ lan: { ends: [core/p1, edge/p1] } }` |
 | `models` | `{ edge: { role: switch } }` |
@@ -644,6 +644,8 @@ Preview on [face-grid](face-grid.md#panel) at `models.switch.faces.front.layout.
 | Field | Example values |
 | --- | --- |
 | `model` | `acme/edge` |
+| `serves` | `[staff]`, `[staff, site:guest]` |
+| `wlan` | `staff`, `site:guest` |
 | `room` | `lobby` |
 | `journal` | `ops:ap-service` |
 | `release` | `edge-1.10` |
@@ -663,6 +665,8 @@ Preview on [first-rack](first-rack.md#front) at `devices.edge` for `u`, `label`,
 | Field | Example values |
 | --- | --- |
 | `model` | `acme/edge` |
+| `serves` | `[staff]`, `[staff, site:guest]` |
+| `wlan` | `staff`, `site:guest` |
 | `room` | `lobby` |
 | `journal` | `ops:ap-service` |
 | `release` | `edge-1.10` |
@@ -687,6 +691,8 @@ Preview on [first-rack](first-rack.md#front) at `devices.edge` for `u`, `label`,
 | `sticker` | `{ icon: network }` |
 | `note` | `"Check this port"` |
 | `label` | `WAN` |
+| `serves` | `[staff]`, `[staff, site:guest]` |
+| `wlan` | `staff`, `site:guest` |
 | `module` | `optical` |
 | `plug` | `true`, `{ color: blue, label: Spare }` |
 
@@ -865,6 +871,7 @@ Preview on [route-options](route-options.md#slack) at `scenes.slack.routes.offic
 | Field | Example values |
 | --- | --- |
 | `kind` | `association`, `bridge` |
+| `serves` | `[staff]`, `[staff, site:guest]` |
 | `wlan` | `staff` |
 | `ends` | `[ap/wifi, reception/wifi]` |
 | `ssid` | `Office` |

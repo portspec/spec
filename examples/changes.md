@@ -4,8 +4,16 @@
 
 The examples use `network: 1` throughout. Draft numbers refer to the specification.
 
-## Unreleased
+## 0.25
 
+Set `serves: [staff]` on the AP or its radio and `wlan: staff` on each client. The [mesh example](wireless-mesh.md#mesh) connects
+24 clients this way. Its only explicit wireless links are the three bridges.
+
+- Added [Draw a mesh without a layout](automatic.md) to show the default overview.
+- Added [Trace 24 Wi-Fi clients across a mesh](wireless-mesh.md) with separate views of one access point, a roaming phone, the radio backhaul and the whole network.
+- Changed [Trace a printer through a small office](office.md) to show the printer’s Wi-Fi connection.
+- Added [Compare a Wi-Fi client and a bridge](wireless.md) with one view per connection.
+- Added [Join two sites](two-sites.md) with imported racks, scenes and equipment labels.
 - Added [Arrange switch ports](face-grid.md) with eight ports in two rows.
 - Added [Choose a cable path](route-options.md) with individual route settings and guide selection.
 - Added [Route through rack hardware](rack-paths.md) with a physical ring, a brush crossing and a loose end.

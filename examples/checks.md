@@ -233,6 +233,21 @@ links:
   first: { ends: [west/p1, east/p1], asset: lead }
 ```
 
+### `ambiguous-radio`
+
+```yaml
+network: 1
+types: {radio: {family: wireless}}
+models:
+  single: {role: host, ports: {wifi: {type: radio}}}
+  dual: {role: host, ports: {w1..2: {type: radio}}}
+wlans: {staff: {ssid: Office, radios: [east/wifi, west/wifi]}}
+devices:
+  east: {model: single}
+  west: {model: single}
+  tablet: {model: dual, wlan: staff}
+```
+
 ### `duplicate-radio`
 
 ```yaml

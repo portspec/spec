@@ -23,10 +23,9 @@ Order `0007` covers the core switch and two cables. One connects the switches. T
 
 **Scene** `service`
 
-![Two switches, an access point and a printer with two wired links.](drawings/office-service.png)
+![Two wired links reach the access point. A dotted line connects the printer.](drawings/office-service.png)
 
-The service scene adds reception to the cabinet view. The drawing shows the wired links.
-The table also includes the wireless connection.
+Follow the dotted line from the printer to the access point. The label `Office` is the SSID. Two patch leads complete the path to the core switch.
 
 | From | To | Connection |
 | --- | --- | --- |
@@ -36,7 +35,7 @@ The table also includes the wireless connection.
 
 For the access point's next visit see [its maintenance history](equipment.md#visit).
 
-**Fields** [`scenes.service.layout`](../yaml-spec.md#composition) · [`wireless-links.print`](../yaml-spec.md#wireless) · [`devices.ap.journal`](../yaml-spec.md#journals)
+**Fields** [`scenes.service.layout`](../yaml-spec.md#composition) · [`devices.ap.serves`](../yaml-spec.md#devices) · [`devices.reception.wlan`](../yaml-spec.md#wireless) · [`devices.ap.journal`](../yaml-spec.md#journals)
 
 <a name="overview"></a>
 
@@ -44,7 +43,7 @@ For the access point's next visit see [its maintenance history](equipment.md#vis
 
 **Scene** `overview`
 
-![The facility includes the same four devices and two wired connections.](drawings/office-overview.png)
+![The facility includes the same four devices, two patch leads and the Wi-Fi connection.](drawings/office-overview.png)
 
 Both views show the same equipment today. If the office adds a room, the facility view includes it automatically.
 The service view still shows only the cabinets and reception.
@@ -113,9 +112,10 @@ devices:
   edge: { model: switch, in: east, u: 3 }
   ap:
     model: access
+    serves: [staff]
     room: lobby
     journal: ops:ap-service
-  reception: { model: printer, room: lobby }
+  reception: { model: printer, room: lobby, wlan: staff }
 cable-assets:
   cord-1:
     cable: blue
@@ -129,9 +129,7 @@ links:
   uplink: { ends: [core/eth1, edge/eth1], asset: cord-1 }
   drop: { ends: [edge/eth2, ap/lan], cable: blue }
 wlans:
-  staff: { ssid: Office, radios: [ap/wifi] }
-wireless-links:
-  print: { kind: association, wlan: staff, ends: [ap/wifi, reception/wifi] }
+  staff: { ssid: Office }
 scenes:
   cabinets: { layout: [west, east] }
   service: { layout: [cabinets, { item: lobby, kind: room }] }

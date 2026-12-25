@@ -1,0 +1,51 @@
+network: 1
+types:
+  radio: { family: wireless }
+
+models:
+  access:
+    role: ap
+    ports:
+      wifi: { type: radio }
+      backhaul1: { type: radio }
+      backhaul2: { type: radio }
+  client:
+    role: host
+    ports: { wifi: { type: radio } }
+
+devices:
+  studio-ap: { model: access, ports: { wifi: { serves: [staff] } } }
+  office-ap: { model: access, ports: { wifi: { serves: [staff] } } }
+  shop-ap: { model: access, ports: { wifi: { serves: [staff] } } }
+  laptop-01: { model: client, wlan: staff }
+  laptop-02: { model: client, wlan: staff }
+  laptop-03: { model: client, wlan: staff }
+  laptop-04: { model: client, wlan: staff }
+  laptop-05: { model: client, wlan: staff }
+  laptop-06: { model: client, wlan: staff }
+  phone-01: { model: client, wlan: staff }
+  phone-02: { model: client, wlan: staff }
+  phone-03: { model: client, wlan: staff }
+  tablet-01: { model: client, wlan: staff }
+  tablet-02: { model: client, wlan: staff }
+  printer-01: { model: client, wlan: staff }
+  laptop-07: { model: client, wlan: staff }
+  laptop-08: { model: client, wlan: staff }
+  laptop-09: { model: client, wlan: staff }
+  phone-04: { model: client, wlan: staff }
+  phone-05: { model: client, wlan: staff }
+  printer-02: { model: client, wlan: staff }
+  tablet-03: { model: client, wlan: staff }
+  tablet-04: { model: client, wlan: staff }
+  tablet-05: { model: client, wlan: staff }
+  scanner-01: { model: client, wlan: staff }
+  scanner-02: { model: client, wlan: staff }
+  printer-03: { model: client, wlan: staff }
+
+wlans:
+  staff: { ssid: Staff }
+
+wireless-links:
+  studio-office: { kind: bridge, ends: [studio-ap/backhaul1, office-ap/backhaul1] }
+  studio-shop: { kind: bridge, ends: [studio-ap/backhaul2, shop-ap/backhaul1] }
+  office-shop: { kind: bridge, ends: [office-ap/backhaul2, shop-ap/backhaul2] }

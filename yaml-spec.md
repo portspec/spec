@@ -1,11 +1,18 @@
-# YAML spec — draft 0.24
+# YAML spec — draft 0.25
 
 [Examples](examples/README.md) · [Conformance suite](conformance/README.md) · [Changes by draft](examples/changes.md)
 
-*2026-12-24 · File format `network: 1`*
+*2026-12-25 · File format `network: 1`*
 
 <details>
 <summary>Draft history</summary>
+
+**Changes since 0.24.** Set `serves: [staff]` on an access point and `wlan: staff` on a
+client (9.1, 9.2, 10.5). Both settings can go on individual radio ports. Readers still
+accept the older `wlans.<id>.radios` list. Older readers may reject the new fields.
+The overview can now wrap rows and group wireless devices (11.5).
+
+*Seventeenth draft, 2026-12-25.*
 
 **Changes since 0.23.** Scenes can guide cables through shared join points and choose
 routing strategies per scene or link (11.4). Registered cords can carry a physical
@@ -197,8 +204,8 @@ rooms: {}       # rooms in facilities                        9.7
 purchases: {}   # orders shared by physical units            9.8
 cable-assets: {} # individual cords, installed or in stock    9.8
 journals: {}    # named operational histories                9.9
-wlans: {}       # SSIDs and serving radios                   10.5
-wireless-links: {} # associations and bridges                10.5
+wlans: {}       # Wireless networks                           10.5
+wireless-links: {} # explicit associations and bridges                10.5
 racks: {}       # racks, shelves, tables                    9.3
 devices: {}     # the units that exist                      9.1
 links: {}       # cables                                    section 10
@@ -640,7 +647,7 @@ So eight 10 by 10 items in a grid of 4 columns and 2 rows with a gap of 2 have a
 
 ## 4. Imports
 
-[Example · Import a maintenance journal](examples/equipment.md#visit)
+[Example · Import a maintenance journal](examples/equipment.md#visit) · [Join two sites](examples/two-sites.md#both)
 
 <a name="writing-an-import"></a>
 
@@ -909,7 +916,7 @@ What a bundle writes down, so that nothing depends on a rule that renaming or fl
 | Device and cable inventory | Keep the original fields with each instance, preserving quoted strings exactly (9.6) |
 | Rooms and facilities | Rewrite membership references and preserve expanded display order, writing explicit groups when needed |
 | Connected cable assets, journals and orders | Preserve one record per identity and rewrite each `asset`, `journal` and `inventory.purchase` |
-| Wireless records | Rewrite the WLAN reference, serving radios and endpoints by device identity |
+| Wireless records | Rewrite `serves` and `wlan` references by WLAN identity. Rewrite legacy `radios` and link endpoints by device identity. Preserve membership without choosing an AP. |
 | A link with neither `asset` nor `cable` | The cable that was chosen, written out |
 | Devices on a shelf ordered by id | Each given the `order` it had |
 | Text with placeholders | The text as it was filled in |
@@ -2573,6 +2580,8 @@ settings belong to that device. Scenes (section 11) select and arrange these rec
 
 ### 9.1 Devices
 
+[Example · Join a WLAN](examples/wireless.md#client)
+
 [Example · Place a switch at unit 2](examples/first-rack.md#front)
 
 ```yaml
@@ -2588,6 +2597,8 @@ devices:
 | Field | Meaning |
 | --- | --- |
 | `model` | A model id. Required |
+| `serves` | List of WLAN IDs advertised by a device with one radio (10.5) |
+| `wlan` | WLAN ID for a client with one radio (10.5) |
 | `room` | Room for a free-standing unit (9.7) |
 | `journal` | Inline history or named journal (9.9) |
 | `release` | Installed software release reference, if known (5.7.4) |
@@ -2677,6 +2688,8 @@ devices:
 
 | Field | Meaning |
 | --- | --- |
+| `serves` | List of WLAN IDs advertised by this radio (10.5) |
+| `wlan` | WLAN ID for this client radio (10.5) |
 | `label` | A printed label for the port, shown beside the manufacturer's (9.4) |
 | `note` | A sticky note on the port (9.4) |
 | `sticker` | A sticker on the port (9.4) |
@@ -2790,6 +2803,8 @@ To spread devices across the full width, use `justify: space-between`. To keep t
 <a name="labels-and-notes"></a>
 
 ### 9.4 Labels and notes
+
+[Example · Show a work note and equipment labels](examples/two-sites.md#service)
 
 There are four kinds of marking, and each has one place.
 
@@ -3283,14 +3298,67 @@ hidden; when even that does not fit, a renderer may also leave such cables out, 
 
 ### 10.5 Wireless networks and connections
 
-[Example · Trace a wireless printer to a wired switch](examples/office.md#service)
+[Example · Trace a wireless printer to a wired switch](examples/office.md#service) · [Compare a client and a bridge](examples/wireless.md#bridge)
 
-Use ordinary devices, including `role: ap`. A radio endpoint is a `device/port` reference whose
-resolved port type has `family: wireless` and neither connector nor cage. An imported radio can
-be named `gear:ap/wifi`. A WLAN requires a nonblank `ssid` and a nonempty `radios` list of distinct
-serving radios. Use the WLAN ID for references, since different networks may use the same SSID.
+Define each WLAN once with a nonblank `ssid`. Use the WLAN ID in references. Two networks can
+have the same SSID. A file can define WLANs for other files to import before any AP serves them.
 
-Each `wireless-links` entry has a `kind` and exactly two distinct radio `ends`.
+**Serving and joining a WLAN.** Set `serves` on the access point and `wlan` on the client.
+One radio can advertise several networks. Any number of access points can serve the same WLAN.
+
+```yaml
+wlans:
+  staff: { ssid: Office }
+  guest: { ssid: Visitors }
+devices:
+  east:    { model: access-point, serves: [staff, guest] }
+  west:    { model: access-point, serves: [staff] }
+  laptop:  { model: notebook, wlan: staff }
+  printer: { model: printer, wlan: staff }
+```
+
+The device form requires exactly one radio on the resolved model. A radio has `family: wireless`
+and neither connector nor cage. Wired ports do not count. For multiple radios, put the setting
+on the relevant ports. Here both radios serve the staff network, and only one serves guests.
+
+```yaml
+devices:
+  gateway:
+    model: dual-radio
+    ports:
+      wifi1: { serves: [staff, site:guest] }
+      wifi2: { serves: [staff] }
+  tablet:
+    model: dual-radio-client
+    ports:
+      wifi2: { wlan: staff }
+```
+
+- `serves` is a nonempty list of WLAN references. Each radio can serve a given WLAN once.
+- `wlan` is a single WLAN reference. Each client radio can join one WLAN. Declare it once
+  across all files, on the device, on the port or in an explicit association.
+- References follow the import rules in 4.4. A radio cannot join a WLAN it serves.
+- A radio endpoint uses `device/port`, for example `east/wifi` or `gear:ap/wifi`.
+
+**Older files.** Readers still accept `wlans.<id>.radios`, a nonempty list of serving radio
+endpoints. This field is deprecated. Readers combine both forms and reject repeated radio
+and WLAN pairs, including duplicates across imports. To migrate `radios: [east/wifi]` on
+`staff`, move the assignment to `east` as `serves: [staff]` (or to its `wifi` port) and
+remove the old list.
+
+Membership stays the same as a client moves between access points. It records no particular
+serving radio. A drawing may use an access point in the same layout group to illustrate membership.
+That choice belongs to the picture and does not change the network.
+[See how the viewer shows a roaming phone](examples/wireless-mesh.md#roaming).
+
+**Recording a specific connection.** Use `wireless-links` for a known association or a
+point-to-point bridge. Each entry has a `kind` and exactly two distinct radio `ends`.
+
+```yaml
+# Use this instead of wlan on the printer when its serving radio is known.
+wireless-links:
+  print: { kind: association, wlan: staff, ends: [east/wifi, printer/wifi] }
+```
 
 | Kind | Meaning |
 | --- | --- |
@@ -3298,8 +3366,10 @@ Each `wireless-links` entry has a `kind` and exactly two distinct radio `ends`.
 | `bridge` | Point-to-point radio connection. Omit `wlan`. |
 
 Radio connections consume no wired port, cable or rack unit. Keep wired AP uplinks in `links`.
-Do not include wireless associations in the patch schedule or accept a radio as a wired end.
+Do not include WLAN memberships or wireless associations in the patch schedule or accept a radio as a wired end.
 These records describe the documented network. They contain no Wi-Fi passwords or live observations.
+
+[Example · Trace 24 clients across a three-node mesh](examples/wireless-mesh.md#mesh)
 
 <a name="scenes"></a>
 
@@ -3577,12 +3647,18 @@ Tools that do not draw preserve `routing`, `join-points` and `routes` on save.
 
 ### 11.5 The overview
 
-A file is always drawable, with or without scenes. The **overview** is the picture a tool shows when none is
-asked for.
+[Example · Draw a mesh without a layout](examples/automatic.md#overview)
+
+Tools can draw the **overview** directly from the equipment and connections. You can omit
+`scenes`, device labels and drawing dimensions. Write a scene when you want a particular
+arrangement or a subset of the equipment.
 
 - It is not a scene. It has no id, cannot be named in a layout, and takes no name away from racks or devices:
   a rack called `main` is fine.
-- It shows the file's own racks, by id, then its own free-standing devices, by id, in one row.
+- The overview lists the file's own racks by id, then its free-standing devices by id.
+  A renderer can wrap the row or group access points and clients. Keep id order within each group.
+- A renderer can use device names or ids as labels and show WLAN membership with an SSID badge.
+  A client's position in the picture does not establish an association with an access point.
 - It does not show racks or devices from imports. Write a scene to show those.
 - It uses the front view, shows all notes, and has no routes.
 
@@ -3803,7 +3879,8 @@ Check project-wide conflicts only after resolving imports, counting identities o
 | `cable-length-conflict` | A link and its registered cord disagree on physical length |
 | `purchase-date-conflict`, `part-number-conflict` | An instance disagrees with its order or cable product |
 | `cable-already-linked`, `inactive-cable` | An asset is installed twice or a spare or retired cord is installed |
-| `duplicate-radio`, `not-a-radio` | Repeated endpoint or incompatible port type |
+| `duplicate-radio`, `not-a-radio` | Repeated endpoint, conflicting WLAN roles or incompatible port type |
+| `ambiguous-radio` | Device-level `serves` or `wlan` on a device with multiple radios |
 | `radio-not-serving`, `client-already-associated` | Incorrect serving radio or repeated client assignment |
 
 The library exposes additional physical rules through `validate(topology, PROJECT_CHECKS)`.
@@ -4038,9 +4115,10 @@ devices:
   edge: { model: switch, in: east, u: 3 }
   ap:
     model: access
+    serves: [staff]
     room: lobby
     journal: ops:ap-service
-  reception: { model: printer, room: lobby }
+  reception: { model: printer, room: lobby, wlan: staff }
 cable-assets:
   cord-1:
     cable: blue
@@ -4054,16 +4132,14 @@ links:
   uplink: { ends: [core/eth1, edge/eth1], asset: cord-1 }
   drop: { ends: [edge/eth2, ap/lan], cable: blue }
 wlans:
-  staff: { ssid: Office, radios: [ap/wifi] }
-wireless-links:
-  print: { kind: association, wlan: staff, ends: [ap/wifi, reception/wifi] }
+  staff: { ssid: Office }
 scenes:
   cabinets: { layout: [west, east] }
   service: { layout: [cabinets, { item: lobby, kind: room }] }
   overview: { layout: [{ item: office, kind: facility }] }
 ```
 
-Both full views contain two racks, two wired connections and a wireless association. The
+Both full views contain two racks, two wired connections and a printer on the staff WLAN. The
 `cabinets` scene contains the uplink only. The spare occupies no port. A second visit can be
 added to the first file without rewriting the second.
 

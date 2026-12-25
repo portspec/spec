@@ -37,9 +37,10 @@ devices:
   edge: { model: switch, in: east, u: 3 }
   ap:
     model: access
+    serves: [staff]
     room: lobby
     journal: ops:ap-service
-  reception: { model: printer, room: lobby }
+  reception: { model: printer, room: lobby, wlan: staff }
 cable-assets:
   cord-1:
     cable: blue
@@ -53,9 +54,7 @@ links:
   uplink: { ends: [core/eth1, edge/eth1], asset: cord-1 }
   drop: { ends: [edge/eth2, ap/lan], cable: blue }
 wlans:
-  staff: { ssid: Office, radios: [ap/wifi] }
-wireless-links:
-  print: { kind: association, wlan: staff, ends: [ap/wifi, reception/wifi] }
+  staff: { ssid: Office }
 scenes:
   cabinets: { layout: [west, east] }
   service: { layout: [cabinets, { item: lobby, kind: room }] }

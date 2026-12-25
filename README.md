@@ -105,4 +105,4 @@ devices:
 - [Conformance suite](conformance/README.md)
 - [Revision history](examples/changes.md)
 
-Current draft **0.24** · File format `network: 1`
+Current draft **0.25** · File format `network: 1`

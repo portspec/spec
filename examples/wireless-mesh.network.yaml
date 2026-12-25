@@ -1,0 +1,117 @@
+network: 1
+types:
+  radio: { family: wireless }
+models:
+  access:
+    role: ap
+    size: { width: 120, height: 62 }
+    ports:
+      wifi: { type: radio }
+      backhaul1: { type: radio }
+      backhaul2: { type: radio }
+  client:
+    role: host
+    size: { width: 66, height: 24 }
+    ports: { wifi: { type: radio } }
+devices:
+  studio-ap: { model: access, ports: { wifi: { serves: [staff] } }, label: { text: Studio AP, size: 10, width: 96, height: 24, color: "#c5ecf5" } }
+  office-ap: { model: access, ports: { wifi: { serves: [staff] } }, label: { text: Office AP, size: 10, width: 96, height: 24, color: "#c5ecf5" } }
+  shop-ap: { model: access, ports: { wifi: { serves: [staff] } }, label: { text: Workshop AP, size: 10, width: 96, height: 24, color: "#c5ecf5" } }
+
+  # Studio
+  laptop-01: { model: client, wlan: staff, label: { text: Laptop 01, size: 8, width: 60, height: 16 } }
+  laptop-02: { model: client, wlan: staff, label: { text: Laptop 02, size: 8, width: 60, height: 16 } }
+  laptop-03: { model: client, wlan: staff, label: { text: Laptop 03, size: 8, width: 60, height: 16 } }
+  laptop-04: { model: client, wlan: staff, label: { text: Laptop 04, size: 8, width: 60, height: 16 } }
+  laptop-05: { model: client, wlan: staff, label: { text: Laptop 05, size: 8, width: 60, height: 16 } }
+  laptop-06: { model: client, wlan: staff, label: { text: Laptop 06, size: 8, width: 60, height: 16 } }
+  phone-01: { model: client, wlan: staff, label: { text: Phone 01, size: 8, width: 60, height: 16 } }
+  phone-02: { model: client, wlan: staff, label: { text: Phone 02, size: 8, width: 60, height: 16 } }
+  phone-03: { model: client, wlan: staff, label: { text: Phone 03, size: 8, width: 60, height: 16 } }
+  tablet-01: { model: client, wlan: staff, label: { text: Tablet 01, size: 8, width: 60, height: 16 } }
+  tablet-02: { model: client, wlan: staff, label: { text: Tablet 02, size: 8, width: 60, height: 16 } }
+  printer-01: { model: client, wlan: staff, label: { text: Printer 01, size: 8, width: 60, height: 16 } }
+
+  # Office
+  laptop-07: { model: client, wlan: staff, label: { text: Laptop 07, size: 8, width: 60, height: 16 } }
+  laptop-08: { model: client, wlan: staff, label: { text: Laptop 08, size: 8, width: 60, height: 16 } }
+  laptop-09: { model: client, wlan: staff, label: { text: Laptop 09, size: 8, width: 60, height: 16 } }
+  phone-04: { model: client, wlan: staff, label: { text: Phone 04, size: 8, width: 60, height: 16 } }
+  phone-05: { model: client, wlan: staff, label: { text: Phone 05, size: 8, width: 60, height: 16 } }
+  printer-02: { model: client, wlan: staff, label: { text: Printer 02, size: 8, width: 60, height: 16 } }
+
+  # Workshop
+  tablet-03: { model: client, wlan: staff, label: { text: Tablet 03, size: 8, width: 60, height: 16 } }
+  tablet-04: { model: client, wlan: staff, label: { text: Tablet 04, size: 8, width: 60, height: 16 } }
+  tablet-05: { model: client, wlan: staff, label: { text: Tablet 05, size: 8, width: 60, height: 16 } }
+  scanner-01: { model: client, wlan: staff, label: { text: Scanner 01, size: 8, width: 60, height: 16 } }
+  scanner-02: { model: client, wlan: staff, label: { text: Scanner 02, size: 8, width: 60, height: 16 } }
+  printer-03: { model: client, wlan: staff, label: { text: Printer 03, size: 8, width: 60, height: 16 } }
+
+wlans:
+  staff: { ssid: Staff }
+
+wireless-links:
+  studio-office: { kind: bridge, ends: [studio-ap/backhaul1, office-ap/backhaul1] }
+  studio-shop: { kind: bridge, ends: [studio-ap/backhaul2, shop-ap/backhaul1] }
+  office-shop: { kind: bridge, ends: [office-ap/backhaul2, shop-ap/backhaul2] }
+
+scenes:
+  studio:
+    layout:
+      direction: column
+      align: center
+      gap: 58
+      children:
+        - row:
+            gap: 24
+            items: [laptop-01, laptop-02, laptop-03, laptop-04, laptop-05, laptop-06]
+        - row:
+            gap: 132
+            align: center
+            items:
+              - column: { gap: 36, items: [phone-01, phone-02, phone-03] }
+              - studio-ap
+              - column: { gap: 36, items: [tablet-01, tablet-02, printer-01] }
+  roaming:
+    layout:
+      direction: column
+      align: center
+      gap: 50
+      children:
+        - row: { gap: 104, items: [studio-ap, office-ap] }
+        - phone-01
+  backhaul:
+    layout:
+      direction: column
+      align: center
+      gap: 96
+      children:
+        - studio-ap
+        - row: { gap: 196, items: [office-ap, shop-ap] }
+  mesh:
+    layout:
+      direction: column
+      align: center
+      gap: 96
+      children:
+        - studio
+        - row:
+            gap: 48
+            items:
+              - column:
+                  align: center
+                  gap: 120
+                  items:
+                    - office-ap
+                    - row:
+                        gap: 12
+                        items: [laptop-07, laptop-08, laptop-09, phone-04, phone-05, printer-02]
+              - column:
+                  align: center
+                  gap: 120
+                  items:
+                    - shop-ap
+                    - row:
+                        gap: 12
+                        items: [tablet-03, tablet-04, tablet-05, scanner-01, scanner-02, printer-03]

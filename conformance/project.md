@@ -222,6 +222,130 @@ expect:
         fields: {version: "1.10", build: "0042"}
 ```
 
+<a name="wlan-membership"></a>
+
+## Clients on a shared WLAN
+
+**Example** · reader · [10.5](../yaml-spec.md#wireless)
+
+East serves `staff` on its only radio. West selects `w1`. The laptop has one radio. The tablet has two and joins through `w2`. Both use the same WLAN.
+
+**Expected outcome** Accept. Resolve both memberships without choosing between the east and west access points.
+
+### `root.network.yaml`
+
+```yaml
+network: 1
+types: {radio: {family: wireless}}
+models:
+  single: {role: host, ports: {wifi: {type: radio}}}
+  dual: {role: host, ports: {w1..2: {type: radio}}}
+wlans: {staff: {ssid: Office}}
+devices:
+  east: {model: single, serves: [staff]}
+  west: {model: dual, ports: {w1: {serves: [staff]}}}
+  laptop: {model: single, wlan: staff}
+  tablet: {model: dual, ports: {w2: {wlan: staff}}}
+```
+
+### `case.yaml`
+
+```yaml
+title: "Clients on a shared WLAN"
+spec: ["10.5"]
+class: reader
+root: root.network.yaml
+expect:
+  errors: []
+  notices: []
+  surface:
+    entries:
+      root.network.yaml#wlans/staff:
+        radios:
+          - {device: root.network.yaml#devices/east, port: wifi}
+          - {device: root.network.yaml#devices/west, port: w1}
+      root.network.yaml#devices/laptop:
+        memberships: [{port: wifi, wlan: root.network.yaml#wlans/staff}]
+      root.network.yaml#devices/tablet:
+        memberships: [{port: w2, wlan: root.network.yaml#wlans/staff}]
+```
+
+<a name="ambiguous-radio"></a>
+
+## Choose a client radio
+
+**Error case** · reader · [10.5](../yaml-spec.md#wireless)
+
+The tablet has two radios. Set `wlan` under `ports.w1` or `ports.w2` to select one.
+
+**Expected outcome** Reject with `ambiguous-radio` at `devices.tablet.wlan`.
+
+### `root.network.yaml`
+
+```yaml
+network: 1
+types: {radio: {family: wireless}}
+models:
+  single: {role: host, ports: {wifi: {type: radio}}}
+  dual: {role: host, ports: {w1..2: {type: radio}}}
+wlans: {staff: {ssid: Office, radios: [east/wifi, west/wifi]}}
+devices:
+  east: {model: single}
+  west: {model: single}
+  tablet: {model: dual, wlan: staff}
+```
+
+### `case.yaml`
+
+```yaml
+title: "Choose a client radio"
+spec: ["10.5"]
+class: reader
+root: root.network.yaml
+expect:
+  errors:
+    - {code: ambiguous-radio, file: root.network.yaml, line: 10, at: [devices, tablet, wlan]}
+```
+
+<a name="duplicate-client"></a>
+
+## Duplicate client assignment
+
+**Error case** · reader · [10.5](../yaml-spec.md#wireless)
+
+An explicit association already identifies the laptop radio as a client. Remove the device assignment to keep the named AP, or remove the association to allow roaming.
+
+**Expected outcome** Reject with `client-already-associated` at `devices.laptop.wlan`.
+
+### `root.network.yaml`
+
+```yaml
+network: 1
+types: {radio: {family: wireless}}
+models:
+  single: {role: host, ports: {wifi: {type: radio}}}
+  dual: {role: host, ports: {w1..2: {type: radio}}}
+wlans: {staff: {ssid: Office, radios: [east/wifi, west/wifi]}}
+devices:
+  east: {model: single}
+  west: {model: single}
+  laptop: {model: single, wlan: staff}
+wireless-links:
+  fixed: {kind: association, wlan: staff, ends: [east/wifi, laptop/wifi]}
+```
+
+### `case.yaml`
+
+```yaml
+title: "Duplicate client assignment"
+spec: ["10.5"]
+class: reader
+root: root.network.yaml
+expect:
+  errors:
+    - {code: client-already-associated, file: root.network.yaml, line: 10, at: [devices, laptop, wlan]}
+```
+
 <a name="duplicate-radio"></a>
 
 ## Duplicate radio

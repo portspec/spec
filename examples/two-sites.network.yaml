@@ -1,0 +1,14 @@
+network: 1
+imports:
+  - { name: north, path: ./north.network.yaml }
+  - { name: south, path: ./south.network.yaml }
+links:
+  uplink: { ends: [north:edge/p8, south:edge/p1], color: "#286aa3" }
+scenes:
+  both: { layout: [north:main, south:main] }
+  service:
+    layout: [north:closet, south:closet]
+    notes:
+      visit: { text: Check port 8, position: { left: 80, top: 4 } }
+    stickers:
+      warning: { icon: warning, width: 24, height: 24, position: { left: 48, top: 8 } }
