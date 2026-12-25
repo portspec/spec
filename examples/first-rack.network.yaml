@@ -1,0 +1,15 @@
+network: 1
+types:
+  lan: { connector: rj45, primitive: rj45 }
+models:
+  switch:
+    role: switch
+    mount: 19in
+    size: { units: 1 }
+    ports: { p1..4: { type: lan } }
+racks:
+  main: { type: open-rack, units: 4 }
+devices:
+  edge: { model: switch, in: main, u: 2 }
+scenes:
+  front: { layout: [main] }

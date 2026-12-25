@@ -1,0 +1,23 @@
+network: 1
+types:
+  copper: { family: ethernet, connector: rj45, primitive: rj45 }
+models:
+  acme/edge:
+    role: switch
+    mount: 19in
+    size: { units: 1 }
+    ports:
+      eth1..8: { type: copper }
+cable-types:
+  patch: { ends: [rj45, rj45], color: "#2463a5" }
+racks:
+  west: { type: rack-cabinet, units: 6, door: none }
+  east: { type: open-rack, units: 4 }
+devices:
+  core: { model: acme/edge, in: west, u: 3 }
+  edge: { model: acme/edge, in: east, u: 3 }
+links:
+  uplink: { ends: [core/eth8, edge/eth1], cable: patch }
+scenes:
+  room: { title: Equipment room, layout: [west, east] }
+  west-only: { layout: [west] }

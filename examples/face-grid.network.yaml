@@ -1,0 +1,18 @@
+network: 1
+types:
+  lan: { connector: rj45, primitive: rj45 }
+models:
+  switch:
+    role: switch
+    mount: 19in
+    size: { units: 1 }
+    ports: { p1..8: { type: lan } }
+    faces:
+      front:
+        finish: white
+        layout:
+          - grid: { ports: p1..8, rows: 2, order: odd-top, gap: 2 }
+devices:
+  edge: { model: switch }
+scenes:
+  panel: { layout: [edge] }

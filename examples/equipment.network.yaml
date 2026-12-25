@@ -1,0 +1,9 @@
+network: 1
+imports:
+  - { name: ops, path: ./maintenance.network.yaml }
+models:
+  access: { role: ap }
+devices:
+  ap:
+    model: access
+    journal: ops:ap-service

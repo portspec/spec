@@ -1,0 +1,25 @@
+network: 1
+types:
+  lan: { connector: rj45, primitive: rj45 }
+models:
+  switch:
+    role: switch
+    size: { units: 1 }
+    ports: { p1..4: { type: lan } }
+racks:
+  main: { type: open-rack, units: 8 }
+devices:
+  top: { model: switch, in: main, u: 8 }
+  bottom: { model: switch, in: main, u: 1 }
+links:
+  office: { ends: [top/p1, bottom/p1], length: 3 }
+  lab: { ends: [top/p2, bottom/p2], length: 2 }
+scenes:
+  straight: { layout: [main], routing: direct }
+  grouped: { layout: [main], routing: edge-bundle }
+  tray:
+    layout: [main]
+    join-points:
+      - { id: left, x: 16, y: 210, z: 70, links: [office, lab] }
+    routes:
+      office: { length: 1100 }

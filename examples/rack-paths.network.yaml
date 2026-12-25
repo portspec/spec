@@ -1,0 +1,32 @@
+network: 1
+types:
+  lan: { connector: rj45, primitive: rj45 }
+models:
+  switch:
+    role: switch
+    size: { units: 1 }
+    ports: { p1..4: { type: lan } }
+  server: { size: { units: 1 }, ports: { uplink: { type: lan, side: rear } } }
+racks:
+  main: { type: open-rack, units: 8, rings: { right-5: { side: right, u: 5, z: 60 } }, panels: { brush-4: { type: brush, u: 4 } } }
+devices:
+  top: { model: switch, in: main, u: 8 }
+  bottom: { model: switch, in: main, u: 1 }
+  host: { model: server, in: main, u: 2 }
+links:
+  office: { ends: [top/p1, bottom/p1], length: 3, color: "#1663b8" }
+  lab: { ends: [top/p2, host/uplink], length: 2, color: "#c25b10" }
+  spare: { ends: [top/p3, { loose: 140, z: 70 }] }
+scenes:
+  loose:
+    layout: [main]
+    routes: { office: { hide: true }, lab: { hide: true } }
+  ring:
+    layout: [main]
+    routes: { office: { via: [main/right-5] }, lab: { hide: true }, spare: { hide: true } }
+  brush:
+    layout: [main]
+    routes: { lab: { via: [main/brush-4] }, office: { hide: true }, spare: { hide: true } }
+  nearest:
+    layout: [main]
+    routes: { office: { hide: true }, spare: { hide: true } }

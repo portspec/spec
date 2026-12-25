@@ -1,0 +1,5 @@
+network: 1
+journals:
+  ap-service:
+    entries:
+      visit-1: { kind: maintenance, date: 2026-10-02, author: Sam, text: Replaced bracket, next: 2027-04-02 }

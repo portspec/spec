@@ -1,0 +1,101 @@
+network: 1
+types:
+  lan: { connector: rj45, primitive: rj45 }
+models:
+  switch:
+    role: switch
+    size: { units: 1 }
+    ports: { p1..4: { type: lan } }
+racks:
+  main: { type: open-rack, units: 8 }
+devices:
+  top: { model: switch, in: main, u: 8 }
+  bottom: { model: switch, in: main, u: 1 }
+links:
+  office: { ends: [top/p1, bottom/p1], length: 3, color: "#1663b8" }
+  lab: { ends: [top/p2, bottom/p2], length: 2, color: "#c25b10" }
+scenes:
+  edges:
+    layout: [main]
+    routing: edge-direct
+    routes:
+      lab: { via: [{ x: 590, y: 210, z: 110 }] }
+  crossings:
+    layout: [main]
+    routing: edge-min-crossings
+    routes:
+      lab: { via: [{ x: 590, y: 210, z: 110 }] }
+  override:
+    layout: [main]
+    routing: edge-direct
+    routes: { office: { strategy: direct } }
+  all:
+    layout: [main]
+    join-points: [{ id: tray, x: 260, y: 210, links: all }]
+  one:
+    layout: [main]
+    join-points: [{ id: tray, x: 260, y: 210, links: [office] }]
+  near:
+    layout: [main]
+    join-points:
+      - { id: near, x: 430, y: 200, z: 75, links: optional, reach: 100 }
+  far:
+    layout: [main]
+    join-points: [{ id: far, x: 260, y: 210 }]
+  ordered:
+    layout: [main]
+    join-points:
+      - { id: upper, x: 310, y: 130, links: all }
+      - { id: lower, x: 310, y: 290, links: all }
+  empty:
+    layout: [main]
+    join-points: [{ id: mid, x: 260, y: 210, links: all }]
+    routes: { office: { via: [] } }
+  point:
+    layout: [main]
+    routes: { office: { via: [{ x: 390, y: 210 }] } }
+  depth:
+    layout: [main]
+    routes: { office: { via: [{ x: 350, y: 210, z: 90 }] } }
+  replace:
+    layout: [point]
+    routes: { office: { hide: true } }
+  multi:
+    layout: [main]
+    routes: { office: { via: [{ x: 390, y: 155, z: 80 }, { x: 390, y: 265, z: 80 }] } }
+  fallback:
+    layout: [main]
+    join-points: [{ id: high, x: 260, y: 200, z: 900, reach: 250 }]
+    routes: { office: { length: 500 }, lab: { hide: true } }
+  slack:
+    layout: [main]
+    routes: { office: { slack: 60 } }
+  hide:
+    layout: [main]
+    routes:
+      office: { hide: true }
+      lab: { hide: false }
+  exit-down:
+    layout: [main]
+    routes:
+      office:
+        from-exit: down
+        to-exit: up
+  exit-up:
+    layout: [main]
+    routes:
+      office:
+        from-exit: up
+        to-exit: down
+  exit-left:
+    layout: [main]
+    routes:
+      office:
+        from-exit: left
+        to-exit: right
+  exit-right:
+    layout: [main]
+    routes:
+      office:
+        from-exit: right
+        to-exit: left

@@ -1,0 +1,62 @@
+network: 1
+imports:
+  - { name: ops, path: ./maintenance.network.yaml }
+facilities:
+  office: { title: Main office }
+rooms:
+  closet: { facility: office, title: Equipment room }
+  lobby: { facility: office, title: Reception }
+types:
+  copper: { family: ethernet, connector: rj45, primitive: rj45 }
+  radio: { family: wireless }
+models:
+  switch:
+    role: switch
+    mount: 19in
+    size: { units: 1 }
+    ports: { eth1: { type: copper }, eth2: { type: copper } }
+  access:
+    role: ap
+    ports: { lan: { type: copper }, wifi: { type: radio } }
+  printer:
+    role: host
+    ports: { wifi: { type: radio } }
+cable-types:
+  blue: { ends: [rj45, rj45], vendor: Acme, part-number: "006-B", color: blue }
+purchases:
+  order-7: { date: 2026-09-10, supplier: Office Supply, reference: "0007" }
+racks:
+  west: { room: closet, type: rack-cabinet, units: 6, door: none }
+  east: { room: closet, type: open-rack, units: 4 }
+devices:
+  core:
+    model: switch
+    in: west
+    u: 3
+    inventory: { serial: "00071", asset-tag: "SW-01", purchase: order-7 }
+  edge: { model: switch, in: east, u: 3 }
+  ap:
+    model: access
+    room: lobby
+    journal: ops:ap-service
+  reception: { model: printer, room: lobby }
+cable-assets:
+  cord-1:
+    cable: blue
+    inventory: { serial: "00081", asset-tag: "CB-01", purchase: order-7 }
+    journal:
+      routing: { kind: note, date: 2026-09-12, author: Lee, text: Runs under the tray }
+  spare:
+    cable: blue
+    inventory: { asset-tag: "CB-02", status: spare, purchase: order-7 }
+links:
+  uplink: { ends: [core/eth1, edge/eth1], asset: cord-1 }
+  drop: { ends: [edge/eth2, ap/lan], cable: blue }
+wlans:
+  staff: { ssid: Office, radios: [ap/wifi] }
+wireless-links:
+  print: { kind: association, wlan: staff, ends: [ap/wifi, reception/wifi] }
+scenes:
+  cabinets: { layout: [west, east] }
+  service: { layout: [cabinets, { item: lobby, kind: room }] }
+  overview: { layout: [{ item: office, kind: facility }] }
