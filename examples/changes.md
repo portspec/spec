@@ -4,6 +4,10 @@
 
 The examples use `network: 1` throughout. Draft numbers refer to the specification.
 
+## 0.26
+
+- Added [Place a port over a device image](face-images.md) with separate front and rear drawings.
+
 ## 0.25
 
 Set `serves: [staff]` on the AP or its radio and `wlan: staff` on each client. The [mesh example](wireless-mesh.md#mesh) connects

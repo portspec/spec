@@ -12,7 +12,8 @@ Each example includes the YAML files behind the drawing or record. The equipment
 
 1. [Mount one switch](first-rack.md) in a four-unit rack.
 2. [Arrange switch ports](face-grid.md) in two rows.
-3. [Connect two racks](mixed-racks.md) and show the west cabinet on its own.
+3. [Place a port over a device image](face-images.md) and turn the device around.
+4. [Connect two racks](mixed-racks.md) and show the west cabinet on its own.
 
 ## Equipment records
 

@@ -1,0 +1,22 @@
+network: 1
+types: { eth: { name: Ethernet, connector: rj45, primitive: rj45 } }
+models:
+  gateway:
+    size: { width: 200, height: 40 }
+    ports: { lan: { type: eth } }
+    faces:
+      front:
+        image: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iNDAiPjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iNDAiIGZpbGw9IiMyYjY0N2EiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjIwIiByPSIzIiBmaWxsPSIjOGNmZGFjIi8+PHJlY3QgeD0iMTYwIiB5PSIxMCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE2IiByeD0iMSIgZmlsbD0iI2NjYyIvPjwvc3ZnPg=="
+        exact:
+          ports: { lan: { x: 162, y: 12, label-position: none } }
+          blocks:
+            - { kind: label, text: GATEWAY, x: 24, y: 15, width: 48, height: 10, color: "#ffffff" }
+      rear:
+        image: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iNDAiPjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iNDAiIGZpbGw9IiMyNzM3NDUiLz48cGF0aCBkPSJNMTQgMTNoNzVtLTc1IDVoNzVtLTc1IDVoNzVtLTc1IDVoNzUiIHN0cm9rZT0iIzEwMTkyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iMTQyIiB5PSIxMyIgd2lkdGg9IjQyIiBoZWlnaHQ9IjE0IiBmaWxsPSIjZGRkIi8+PC9zdmc+"
+        exact:
+          blocks:
+            - { kind: label, text: GW-001, x: 145, y: 16, width: 36, height: 8 }
+devices: { gate: { model: gateway } }
+scenes:
+  front: { layout: [gate], view: front }
+  rear: { layout: [gate], view: rear }

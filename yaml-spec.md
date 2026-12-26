@@ -1,4 +1,4 @@
-# YAML spec — draft 0.25
+# YAML spec — draft 0.26
 
 [Examples](examples/README.md) · [Conformance suite](conformance/README.md) · [Changes by draft](examples/changes.md)
 
@@ -6,6 +6,12 @@
 
 <details>
 <summary>Draft history</summary>
+
+**Changes since 0.25.** Use `image` on a model or named face to put a picture behind its ports (6.2).
+The rear uses the front picture unless you give it a different picture, colour or finish.
+Older readers may reject the `image` shorthand.
+
+*Eighteenth draft, 2026-12-25.*
 
 **Changes since 0.24.** Set `serves: [staff]` on an access point and `wlan: staff` on a
 client (9.1, 9.2, 10.5). Both settings can go on individual radio ports. Readers still
@@ -1458,6 +1464,7 @@ The simple and full layout forms may be mixed at any depth. A face may not mix l
 | --- | --- | --- |
 | `finish` | `white`, `black`, `stainless-steel` | `white` |
 | `background` | A colour, a material (`powder-white`, `powder-black`, `plastic-white`, `plastic-black`, `stainless-steel`, `brushed-aluminum`, `anodized-aluminum`, `wood`), a material with a tint as `{ material, color }`, or an image | from `finish` |
+| `image` | Short for an image `background` (4.8). Use either `image` or `background` on a face | |
 | `padding` | Millimetres, `{ x, y }`, or `{ top, right, bottom, left }` | `{ x: 12, y: 4 }` |
 | `mounting-holes` | `true` or `false` | `true` for rack gear |
 | `ears` | What is on the rack ears, left and right (6.7). Front face of rack gear only | nothing |
@@ -1467,6 +1474,43 @@ The simple and full layout forms may be mixed at any depth. A face may not mix l
 Each face has its own fields. A `finish`, `background` or `padding` written on the rear is the rear's alone. One
 the rear does not write is the front's, so a device painted one colour all round writes it once; a rear
 `background` wins over a rear `finish`. Nothing written on the rear changes the front.
+
+**Using a photograph or drawing.** Set `image` on the front to use the same picture on both sides.
+Give the rear its own `image` for a different picture, or set its `finish` or `background` for a plain back.
+The picture sits behind the face's ports and markings. For a device with no ports, give the model a `role`.
+
+```yaml
+models:
+  receiver:
+    role: other
+    size: { width: 160, height: 40 }
+    faces:
+      front: { image: ./images/receiver.png }
+  gateway:
+    size: { width: 200, height: 40 }
+    ports:
+      lan: { type: 1000base-t }
+    faces:
+      front:
+        image: ./images/gateway-front.jpg
+        exact:
+          ports:
+            lan: { x: 162, y: 12, label-position: none }
+      rear:
+        image: { src: ./images/gateway-rear.svg, fit: contain }
+```
+
+Here `1000base-t` is a port type defined in the file or imported. A 1000 × 200 pixel photo fills the
+200 × 40 mm face at 5 pixels per millimetre. A socket starting at pixel (810, 60) goes at (162, 12) mm.
+Use `layout` for regular rows or leave the placement to the renderer. Ports belong to their declared
+side even when both sides use the same picture.
+
+`image: ./panel.png` and `background: { src: ./panel.png }` mean the same thing. Paths are relative
+to the file defining the picture, including a named face in an imported file. For an HTTPS URL, use
+`image: { src: https://example.com/panel.png, hash: sha256-… }` with the digest of the image bytes.
+A self-contained file can use a `data:image/…` URI. See 4.8 for cropping and fit.
+
+[Try the gateway example](examples/face-images.md#front) to see the port and both sides.
 
 **Defaults.** A measured face repeats itself: every row has no gap, no port prints its number, every caption is
 one size. `defaults` says such a thing once, for the whole face:

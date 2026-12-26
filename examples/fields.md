@@ -365,6 +365,7 @@ Preview on [face-grid](face-grid.md#panel) at `models.switch.faces.front` for `f
 
 | Field | Example values |
 | --- | --- |
+| `image` | `./front.png`, `{ src: ./rear.svg, fit: contain }` |
 | `defaults.container` | `{ gap: 2 }` |
 | `defaults.port` | `{ lights: link }` |
 | `defaults.caption` | `{ side: below }` |

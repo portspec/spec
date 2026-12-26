@@ -94,7 +94,7 @@ devices:
 | Connectivity | Wired and wireless connections, patch panels and cable types |
 | Inventory | Serial numbers, asset tags, purchases and maintenance records |
 | Software | Releases, hardware revisions and supported features |
-| Visualization | Rack elevations, equipment layouts and nested scenes |
+| Visualization | Rack elevations, [device face images](examples/face-images.md), equipment layouts and nested scenes |
 | Reuse | Imports, references and inheritance |
 
 ## Documentation
@@ -105,4 +105,4 @@ devices:
 - [Conformance suite](conformance/README.md)
 - [Revision history](examples/changes.md)
 
-Current draft **0.25** · File format `network: 1`
+Current draft **0.26** · File format `network: 1`
